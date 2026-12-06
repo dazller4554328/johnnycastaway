@@ -1,0 +1,36 @@
+
+CFLAGS=-Wall -Wpedantic -std=c99 -D_POSIX_C_SOURCE=200809L -O2 -MMD
+
+LDLIBS=-lSDL2 -lX11 -lXext
+
+EXE =   jc_reborn
+
+OBJ =   jc_reborn.o \
+        utils.o \
+        uncompress.o \
+        resource.o \
+        dump.o \
+        story.o \
+        walk.o \
+        calcpath.o \
+        ads.o \
+        ttm.o \
+        island.o \
+        bench.o \
+        graphics.o \
+        sound.o \
+        events.o \
+        config.o \
+        datadir.o \
+        xembed.o
+
+
+all: $(EXE)
+
+$(EXE): $(OBJ)
+
+clean:
+	rm -v $(OBJ) $(OBJ:.o=.d) $(EXE) 2> /dev/null ; true
+
+-include $(OBJ:.o=.d)
+

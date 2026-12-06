@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Johnny Castaway
+Comment=The Adventures of Johnny Castaway (Sierra / Dynamix, 1992), via the Johnny Reborn engine
+Exec=/usr/lib/xscreensaver/johnnycastaway -root
+TryExec=/usr/lib/xscreensaver/johnnycastaway
+StartupNotify=false
+Terminal=false
+Categories=Screensaver;

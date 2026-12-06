@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<screensaver name="johnnycastaway" _label="Johnny Castaway">
+  <command arg="-root"/>
+  <boolean id="sound" _label="Play sound effects" arg-set="-sound"/>
+  <_description>
+The Adventures of Johnny Castaway: a man stranded on a tiny desert
+island, waiting to be rescued. Sierra / Dynamix, 1992.
+Re-implemented by the open-source Johnny Reborn engine.
+  </_description>
+</screensaver>

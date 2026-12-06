@@ -1,0 +1,7 @@
+engine/*.o
+engine/jc_reborn
+engine/jc_reborn.exe
+engine/dump/
+data/
+tests/embed_host
+engine/*.d
