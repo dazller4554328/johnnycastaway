@@ -34,6 +34,15 @@ using sudo:
 
 Then open **Settings ▸ Screensaver** and choose **Johnny Castaway**.
 
+### Plain xscreensaver
+
+xscreensaver only offers hacks listed under `programs:` in `~/.xscreensaver`.
+Run `./install.sh --xscreensaver` (combinable with `--sound`) and the
+installer adds `johnnycastaway -root` to that list and restarts the daemon;
+then pick it in `xscreensaver-settings`. The launch protocol is the same as
+xfce4-screensaver's (`-root` plus `XSCREENSAVER_WINDOW`, or `-window-id` for
+the settings preview). `./uninstall.sh` removes the entry again.
+
 The binary has to live in `/usr/lib/xscreensaver`: xfce4-screensaver refuses
 to launch savers from any other directory.
 

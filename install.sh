@@ -5,6 +5,7 @@
 #   ./install.sh            build, fetch data files, install system-wide (asks for sudo)
 #   ./install.sh --no-fetch skip downloading; use data files already in ./data
 #   ./install.sh --sound    same, but the saver plays its sound effects
+#   ./install.sh --xscreensaver  also add it to the programs list in ~/.xscreensaver
 #
 # What gets installed:
 #   /usr/lib/xscreensaver/johnnycastaway     the engine (xfce4-screensaver only runs
@@ -19,10 +20,12 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DATA_SRC="$HERE/data"
 FETCH=1
 SOUND=0
+XSS=0
 for arg in "$@"; do
     case "$arg" in
-        --no-fetch) FETCH=0 ;;
-        --sound)    SOUND=1 ;;
+        --no-fetch)     FETCH=0 ;;
+        --sound)        SOUND=1 ;;
+        --xscreensaver) XSS=1 ;;
         -h|--help)  sed -n '2,20p' "$0"; exit 0 ;;
         *) echo "unknown option: $arg (try --help)" >&2; exit 2 ;;
     esac
@@ -33,6 +36,7 @@ SAVER_DIR=/usr/lib/xscreensaver
 DATA_DIR=/usr/share/johnnycastaway
 DESKTOP_DIR=/usr/share/applications/screensavers
 XSS_CONFIG_DIR=/usr/share/xscreensaver/config
+XSS_PREFS="${XSCREENSAVER_PREFS:-$HOME/.xscreensaver}"
 
 # Downloads are pinned: a fixed archive.org item and a fixed JCOS commit,
 # both verified against these SHA-256 sums before anything is unpacked.
@@ -122,6 +126,33 @@ install_files() {
     sudo install -m 644 "$HERE/packaging/johnnycastaway.xml" "$XSS_CONFIG_DIR/"
 }
 
+# Plain xscreensaver only offers hacks listed under "programs:" in ~/.xscreensaver.
+# Entries are one per line, each line ending in "\n\" as a continuation.
+add_to_xscreensaver() {
+    local entry="johnnycastaway -root"
+    [ "$SOUND" = 1 ] && entry="$entry -sound"
+    local line
+    line="$(printf '\t\t%s\t\t\t    \\n\\' "$entry")"
+
+    say "Adding \"$entry\" to $XSS_PREFS"
+    if [ -f "$XSS_PREFS" ] && grep -q 'johnnycastaway' "$XSS_PREFS"; then
+        echo "   already listed, leaving $XSS_PREFS unchanged"
+    elif [ -f "$XSS_PREFS" ] && grep -q '^programs:' "$XSS_PREFS"; then
+        # insert as the first program, right after the "programs:" header line
+        # (awk via ENVIRON: neither sed nor awk -v would keep the backslashes)
+        LINE="$line" awk '{ print } /^programs:/ && !done { print ENVIRON["LINE"]; done = 1 }' \
+            "$XSS_PREFS" > "$XSS_PREFS.tmp" && mv "$XSS_PREFS.tmp" "$XSS_PREFS"
+    else
+        # no prefs file (or no programs list yet): xscreensaver fills in the
+        # rest with defaults the first time it reads this
+        printf 'programs:\t\t\t\t\\\n%s\n' "$line" >> "$XSS_PREFS"
+    fi
+
+    if [ -n "${DISPLAY:-}" ] && pgrep -x xscreensaver >/dev/null; then
+        xscreensaver-command -restart >/dev/null 2>&1 || true
+    fi
+}
+
 restart_daemon() {
     # xfce4-screensaver reads the theme list at start-up.
     if [ -n "${DISPLAY:-}" ] && command -v xfce4-screensaver >/dev/null && pgrep -x xfce4-screensaver >/dev/null; then
@@ -137,11 +168,14 @@ need_pkgs
 [ -f "$DATA_SRC/RESOURCE.MAP" ] || die "no data files in $DATA_SRC (run without --no-fetch)"
 build
 install_files
+[ "$XSS" = 1 ] && add_to_xscreensaver
 restart_daemon
 
 say "Done."
 cat <<MSG
 Open  Settings > Screensaver  and pick "Johnny Castaway" in the theme list.
+(Plain xscreensaver users: run with --xscreensaver, or add "johnnycastaway -root"
+to the programs list in ~/.xscreensaver, then choose it in xscreensaver-settings.)
 Preview it from a terminal with:
     $SAVER_DIR/johnnycastaway window
 The saver is silent by default. For the original sound effects, re-run
