@@ -28,6 +28,7 @@ using sudo:
 | Path | What |
 |------|------|
 | `/usr/lib/xscreensaver/johnnycastaway` | the engine binary |
+| `/usr/libexec/xscreensaver/johnnycastaway` | symlink to it, if that directory exists (xscreensaver 6 looks there) |
 | `/usr/share/johnnycastaway/` | `RESOURCE.MAP`, `RESOURCE.001`, `sound*.wav` |
 | `/usr/share/applications/screensavers/johnnycastaway.desktop` | makes it appear in Screensaver Preferences |
 | `/usr/share/xscreensaver/config/johnnycastaway.xml` | settings page for plain xscreensaver |

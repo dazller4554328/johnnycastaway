@@ -33,6 +33,9 @@ done
 [ "$(id -u)" != 0 ] || { echo "run this as your normal user; it uses sudo where needed" >&2; exit 2; }
 
 SAVER_DIR=/usr/lib/xscreensaver
+# xscreensaver 6 (Mint 21/22, Debian 12+) keeps its hacks here and its settings
+# dialog reports anything outside that directory as "not installed".
+XSS_HACK_DIRS="/usr/libexec/xscreensaver /usr/lib/x86_64-linux-gnu/xscreensaver"
 DATA_DIR=/usr/share/johnnycastaway
 DESKTOP_DIR=/usr/share/applications/screensavers
 XSS_CONFIG_DIR=/usr/share/xscreensaver/config
@@ -111,6 +114,13 @@ install_files() {
     say "Installing (sudo)"
     sudo install -d "$SAVER_DIR" "$DATA_DIR" "$DESKTOP_DIR" "$XSS_CONFIG_DIR"
     sudo install -m 755 "$HERE/engine/jc_reborn" "$SAVER_DIR/johnnycastaway"
+    # make it visible wherever an installed xscreensaver looks for hacks
+    local d
+    for d in $XSS_HACK_DIRS; do
+        if [ -d "$d" ] && [ "$d" != "$SAVER_DIR" ]; then
+            sudo ln -sfn "$SAVER_DIR/johnnycastaway" "$d/johnnycastaway"
+        fi
+    done
     sudo install -m 644 "$DATA_SRC"/RESOURCE.MAP "$DATA_SRC"/RESOURCE.001 "$DATA_DIR/"
     if ls "$DATA_SRC"/sound*.wav >/dev/null 2>&1; then
         sudo install -m 644 "$DATA_SRC"/sound*.wav "$DATA_DIR/"

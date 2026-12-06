@@ -4,6 +4,8 @@
 #   ./uninstall.sh --purge  also delete the story progress
 set -euo pipefail
 sudo rm -f  /usr/lib/xscreensaver/johnnycastaway \
+            /usr/libexec/xscreensaver/johnnycastaway \
+            /usr/lib/x86_64-linux-gnu/xscreensaver/johnnycastaway \
             /usr/share/applications/screensavers/johnnycastaway.desktop \
             /usr/share/xscreensaver/config/johnnycastaway.xml
 sudo rm -rf /usr/share/johnnycastaway
